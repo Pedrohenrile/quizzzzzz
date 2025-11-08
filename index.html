@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Romântico 💕</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #000000, #1a1a1a);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      color: white;
+    }
+
+    .start-screen {
+      text-align: center;
+      color: #fff;
+      animation: fadeIn 1s ease;
+      z-index: 2;
+    }
+
+    .start-btn {
+      background: #ff4d6d;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 30px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .start-btn:hover {
+      background: #e63956;
+      transform: scale(1.05);
+    }
+
+    .quiz-container {
+      background: #111;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(255,255,255,0.15);
+      width: 90%;
+      max-width: 500px;
+      padding: 30px;
+      text-align: center;
+      display: none;
+      position: relative;
+      z-index: 2;
+      animation: fadeIn 1s ease;
+      color: white;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+      color: #ff4d6d;
+      margin-bottom: 10px;
+    }
+
+    .question {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .option {
+      background: #2b2b2b;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 8px 0;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 15px;
+    }
+
+    .option:hover {
+      background: #ff4d6d;
+      color: white;
+    }
+
+    .btn {
+      background: #ff4d6d;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 25px;
+      margin-top: 20px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #e63956;
+    }
+
+    .result {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #ff4d6d;
+    }
+
+    /* Emoji especial */
+    #emoji {
+      font-size: 40px;
+      margin-top: 15px;
+      animation: pop 0.4s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    /* Corações animados */
+    .heart {
+      position: fixed;
+      top: -10px;
+      color: white;
+      font-size: 20px;
+      animation: fall linear forwards;
+      z-index: 1;
+      opacity: 0.8;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <audio id="bg-music" autoplay loop>
+    <source src="https://cdn.pixabay.com/audio/2023/03/13/audio_4f8dc655c1.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="start-screen" id="start-screen">
+    <h1>A media e 7 viu, si tirar menos vou ficar descepcionado</h1>
+    <p>Vamos ver se você me conhece mesmo 😏</p>
+    <button class="start-btn" id="start-btn">Começar o Quiz</button>
+  </div>
+
+  <div class="quiz-container" id="quiz-container">
+    <h1></h1>
+    <div id="quiz">
+      <div class="question" id="question"></div>
+      <div id="options"></div>
+      <div id="emoji"></div>
+      <button class="btn" id="next-btn">Próxima</button>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      { question: "O que eu mais esqueço com frequência?", options: ["Celular", "Chave", "O que tava falando", "Nada, minha memória é impecável"], answer: 2 },
+      { question: "Qual é o meu jeito de dizer 'eu te admiro' sem palavras?", options: ["Cuidando de você", "Te encarando em silêncio", "Te ouvindo com atenção", "Tudo isso junto"], answer: 3 },
+      { question: "Se eu te chamasse pra um encontro surpresa à noite, o que eu provavelmente planejei?", options: ["Um jantar romântico", "Uma noite de risadas", "Um filme", "Dormir abraçadinhos (ou não 😏)"], answer: 3 },
+      { question: "Se estivermos vendo um filme juntos, o que mais pode acontecer?", options: ["A gente dorme", "A gente se distrai com outra coisa 😏", "A gente comenta tudo", "Eu pego no celular"], answer: 0 },
+      { question: "O que eu mais gosto quando estamos a sós?", options: ["Conversar olhando nos olhos", "Ficar em silêncio juntos", "Beijos demorados 😌", "Te abraçar forte"], answer: 0 },
+      { question: "O que mais me encanta em você?", options: ["Seu olhar", "Seu jeito", "Sua força", "Tudo em você"], answer: 3 },
+      { question: "O que acredito que sustenta uma relação?", options: ["Respeito e escolha diária", "Romance constante", "Conexão física", "Fé e destino"], answer: 0 },
+      { question: "Qual seria o meu elogio favorito vindo de você?", options: ["Você é incrível", "vc e lindo", "Você é o amor da minha vida", "Você é irresistível 😏"], answer: 2},
+      { question: "O que mais me faz sorrir?", options: ["Seu carinho", "Suas piadas", "Seu toque", "Tudo isso junto"], answer: 3 },
+      { question: "Se eu pudesse te olhar agora, o que eu diria?", options: ["Você ta linda", "Kiss me", "Vem cá 😘", "vc ta acabadaa"], answer: 1 }
+    ];
+
+    const startScreen = document.getElementById("start-screen");
+    const startBtn = document.getElementById("start-btn");
+    const quizContainer = document.getElementById("quiz-container");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const emojiEl = document.getElementById("emoji");
+    const nextBtn = document.getElementById("next-btn");
+    const resultEl = document.getElementById("result");
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    startBtn.addEventListener("click", () => {
+      startScreen.style.display = "none";
+      quizContainer.style.display = "block";
+      loadQuestion();
+    });
+
+    function loadQuestion() {
+      const currentQuiz = quizData[currentQuestion];
+      questionEl.textContent = currentQuiz.question;
+      optionsEl.innerHTML = "";
+      emojiEl.innerHTML = "";
+      currentQuiz.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.textContent = option;
+        button.classList.add("option");
+        button.addEventListener("click", () => selectOption(index));
+        optionsEl.appendChild(button);
+      });
+    }
+
+    function selectOption(selected) {
+      const correct = quizData[currentQuestion].answer;
+      const buttons = document.querySelectorAll(".option");
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === correct) btn.style.background = "#32CD32";
+        else if (i === selected && i !== correct) btn.style.background = "#ff4d6d";
+      });
+
+      // Mostra emoji nas perguntas picantes (índices 2, 3, 4, 7)
+      if ([2, 3, 4, 7].includes(currentQuestion)) {
+        emojiEl.innerHTML = "😑";
+      }
+
+      if (selected === correct) score++;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      const quizEl = document.getElementById("quiz");
+      quizEl.innerHTML = `
+        <h2>Resultado 💘</h2>
+        <p>Você acertou <strong>${score}</strong> de <strong>${quizData.length}</strong> perguntas!</p>
+        <p>${
+          score > 7
+            ? "Você me conhece até nos detalhes mais profundos... e picantes 😏💞"
+            : "Você sabe muito sobre mim, mas ainda temos muito pra descobrir juntos ❤️"
+        }</p>
+      `;
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerHTML = "🤍";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = Math.random() * 3 + 3 + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }
+
+    setInterval(createHeart, 500);
+  </script>
+</body>
+</html>
